@@ -150,10 +150,12 @@ def enrich_with_brochures(schemes, key, allow_scrape):
 
 
 def scrape(u, key):
+    # Firecrawl v2: "stealth" proxy is now "enhanced"; PDF parsing is on by default;
+    # maxAge 0 keeps v1's always-fresh fetch (v2 otherwise serves a cache up to 2 days old).
     body = json.dumps({"url": u, "formats": ["markdown", "links"],
-                       "proxy": "stealth", "location": {"country": "IN"},
-                       "onlyMainContent": True, "parsePDF": True, "timeout": 120000}).encode()
-    req = urllib.request.Request("https://api.firecrawl.dev/v1/scrape", data=body,
+                       "proxy": "enhanced", "location": {"country": "IN"},
+                       "onlyMainContent": True, "timeout": 120000, "maxAge": 0}).encode()
+    req = urllib.request.Request("https://api.firecrawl.dev/v2/scrape", data=body,
                                  headers={"Authorization": f"Bearer {key}",
                                           "Content-Type": "application/json"})
     res = json.load(urllib.request.urlopen(req, timeout=180))
